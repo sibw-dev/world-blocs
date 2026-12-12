@@ -82,6 +82,11 @@ function AppContent() {
       url: 'https://pmhub.sibw.dev/',
       desc: t('sisterPmhubDesc'),
     },
+    {
+      name: 'FundMesh',
+      url: 'https://fundmesh.sibw.dev/',
+      desc: t('sisterFundmeshDesc'),
+    },
   ];
 
   return (

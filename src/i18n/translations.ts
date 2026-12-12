@@ -26,6 +26,7 @@ export const translations = {
     footerSisterTools: '姉妹ツール',
     sisterGiinDesc: '国会議員 属性データ可視化ダッシュボード',
     sisterPmhubDesc: '政策会議ウォッチ',
+    sisterFundmeshDesc: '政治資金フロー ネットワーク可視化',
     
     // 枠組みビュー
     frameworkPlaceholder: '-- 枠組み・条約を選択してください --',
@@ -159,6 +160,7 @@ export const translations = {
     footerSisterTools: 'Related Tools',
     sisterGiinDesc: 'Diet Members Attributes Visualizer',
     sisterPmhubDesc: 'Policy Meeting Hub',
+    sisterFundmeshDesc: 'Political Funds Flow Network Visualizer',
 
     // Framework View
     frameworkPlaceholder: '-- Select Framework or Treaty --',
