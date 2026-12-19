@@ -1,6 +1,6 @@
 # World Blocs 改善・機能拡充マスタードキュメント (Drops.md)
 
-> 最終更新: 2026-12-13  
+> 最終更新: 2026-12-20  
 > 運用規約は [`GLOBAL_RULES.md`](file:///C:/Users/m03k0/.gemini/antigravity/rules/GLOBAL_RULES.md) 第3章7項、および [`Agent.md`](file:///d:/dev/World/Agent.md) に準拠します。  
 > 未着手の将来構想テーマは **「Track（トラック）」** として管理し、着手・完了した個別施策単位にはその時点の最新連番を付与して **「Drop（ドロップ）」** としてアーカイブ化します。
 
@@ -12,6 +12,8 @@
 |:---:|:---|:---|:---|:---:|
 | **Track [Stats-AdvancedIndicators]** | **高次統計・安全保障・ガバナンス指標の拡充（HDI・軍事費・民主主義指数等）** | **統計指標マップの収録指標拡張**<br>- 人間開発指数（HDI / 国連開発計画 UNDP）<br>- 軍事費・防衛費（総額・対GDP比 / SIPRI基準）<br>- 民主主義指数（EIU）および報道の自由度指数（RSF）等のガバナンス指標 | 安全保障同盟（NATO等）の防衛費負担分析や、枠組み別の人間開発・ガバナンス水準の多角的比較 | **【構想】** |
 | **Track [Security-ZapDastHardening]** | **OWASP ZAP DAST 検出アラート対応（CSP厳格化・ヘッダー・ルール整理）** | **2026-11-18 初回スキャン（High:0 / Medium:4 / Low:5）対応**<br>- `10055`: `index.html` CSP の `'unsafe-inline'` 削減・厳格化検討<br>- `10020` / `10021` / `10063` / `90004`: 静的ホスティング前提のヘッダー整理・CDN/プロキシ運用検討<br>- `.zap/rules.tsv`: `10055` 等のルール台帳明文化 | クライアント側 XSS 耐性強化および DAST 警告の適切なトリアージ管理 | **【計画策定済】** |
+| **Track [Compliance-LicenseAndPrivacyAudit]** | **OSSライセンス・コンプライアンス監査指摘事項の是正（LICENSE・帰属表示・データ規約・衛生整備）** | **2026-12-19 監査結果（高:2 / 中:6 / 低:4）対応**<br>- ルート `LICENSE` 新設＆`package.json` / `README.md` ライセンス表記整備<br>- ビルド成果物向け `THIRD_PARTY_LICENSES` 同梱（MIT/ISC/Feather MIT）<br>- 外部統計データ（World Bank/IMF/UN/WEF）・地図データ・OGPフォントの一次規約確認＆クレジット整備<br>- `.gitignore` 機密パターン強化、未使用アセット・ローカルパス整理、プライバシー表記整備 | 公開リポジトリおよび本番Webアプリ（`blocs.sibw.dev`）のOSSライセンス遵守・権利表記・プライバシー透明性の確保 | **【計画策定済】** |
+| **Track [Refactor-Phase6And7]** | **リファクタリング Phase 6〜7（バンドル最適化・SSOT統一・コンポーネント分割・i18n集約）** | **Phase 6（基盤軽量化・SSOT統一・レガシー整理）**<br>- P6-A: ルート遅延読み込みとチャンク分割（初期チャンク 498.63 kB → 93.81 kB）<br>- P6-B: `getEntity` / `BaseEntity` の SSOT 統一と `findFramework` 統一<br>- P6-C: `functions/ogpMeta.ts` のデータ同期ガードテスト追加<br>- P6-D: 旧 Schema 1.0 `*Year` メンバー属性の削除<br>**Phase 7（責務分離・ルーティング整理・i18n集約）**<br>- P7-A: `CompareView.tsx` のロジック分離（`useFrameworkComparison`）<br>- P7-B: `CountryProfileModal.tsx` のセクション分割<br>- P7-C: `routing.ts` / `useAppRouter.ts` の整理<br>- P7-D: 直書き多言語文字列の `translations.ts` 段階集約 | バンドル警告回避・データ不整合検知の自動化・デッドコード整理・保守性向上 | **【Phase 6 完了 / Phase 7 計画策定済】** |
 
 ---
 
@@ -85,6 +87,48 @@
 | CR-SEC-1 | `10055` (Medium) | `CSP: script-src unsafe-inline` / `style-src unsafe-inline`（2件） | `index.html` の `<meta http-equiv="Content-Security-Policy">` について、インラインスクリプト／スタイルの排除またはハッシュ化による `'unsafe-inline'` 削減可否を検証・対応する。 |
 | CR-SEC-2 | `10055` (Medium) | `CSP: Failure to Define Directive with No Fallback`（`frame-ancestors` 未定義, 2件） | `<meta>` タグによる CSP では仕様上 `frame-ancestors` を指定できないため、`.zap/rules.tsv` に `10055\tWARN` を明記し、将来的に HTTP レスポンスヘッダー制御可能なホスティングへ移行する際の対応項目とする。 |
 | CR-SEC-3 | `10020` (Medium)<br>`10021`, `10063`, `90004` (Low) | `X-Frame-Options`, `X-Content-Type-Options`, `Permissions-Policy`, `CORP`/`COEP`/`COOP` 未設定 | ローカル `vite preview` および GitHub Pages 標準環境ではサーバーレスポンスヘッダーを変更できないため、`.zap/rules.tsv` で `WARN` 扱いを維持し、CDN/リバースプロキシ併用時に付与を検討する。 |
+
+### 2-5. 【計画策定済】Track [Compliance-LicenseAndPrivacyAudit] - OSSライセンス・コンプライアンス監査対応
+
+#### 背景・課題
+- 2026-12-19 に実施したコンプライアンスおよび OSS ライセンス監査において、公開リポジトリ（`sibw-dev/world-blocs`）および本番 Web アプリ（`blocs.sibw.dev`）に対して **高 2件 / 中 6件 / 低 4件（計 12件）** の課題が確認された。
+- GPL / AGPL / LGPL / SSPL 等の非許容ライセンス混入、機密情報のハードコード、第三者個人情報・外部解析・Cookie 使用はいずれも **0件** であった。
+
+#### 検出課題と対応計画 (CR 表)
+| CR ID | 重大度 | 観点 | 対象ファイル・ライブラリ | 検出内容・対応方針 |
+|:---:|:---:|:---|:---|:---|
+| CR-CMP-1 | 高 | 5. リポジトリ自身のライセンス | `LICENSE`（欠落）, `package.json` | ルートに `LICENSE` ファイルがなく、`package.json` に `license` フィールドも未設定。採用ライセンス（MIT 等）決定の上、著作権表示（年・権利者名）入りの `LICENSE` 作成と `package.json` への追記を行う。 |
+| CR-CMP-2 | 高 | 1. 依存ライセンス遵守 | `docs/assets/*.js`, ランタイム依存 9パッケージ（`react`, `react-dom`, `scheduler`, `d3-geo`, `d3-array`, `internmap`, `topojson-client`, `world-atlas`, `lucide-react` [ISC + Feather MIT]） | `docs/assets/*.js` 4ファイル中にライセンスコメントが 0 件で、`THIRD_PARTY_LICENSES` / `NOTICE` も未配備。`public/THIRD_PARTY_LICENSES.txt`（およびルート）を生成・配布し、フッターまたは `README.md` から参照させる。 |
+| CR-CMP-3 | 中 | 5. ドキュメント整合性 | `README.md` | 全116行中にライセンス節・著作権表示・サードパーティクレジットの記載がない。`LICENSE` と整合するライセンス節およびサードパーティ・データ出典節を追記する。 |
+| CR-CMP-4 | 中 | 2. 外部データ権利・規約 | `src/data/countryStatsData.ts`, `src/data/statIndicators.ts`（World Bank / IMF / UN / WEF） | 外部統計データ 205カ国分を静的再配布しているが、CC BY 4.0 等のライセンス表記・改変有無・再配布条件がアプリ内・README に未記載。一次利用規約を確認の上、アプリ内クレジット・`README.md` に帰属・ライセンス・免責を明記する。 |
+| CR-CMP-5 | 中 | 2. 外部データ権利・規約 | `src/data/countries-110m.json`（Natural Earth / `world-atlas`） | TopoJSON をバンドル内包しているが、取得元バージョン・ライセンス（Natural Earth / `world-atlas` ISC）の明記がない。`THIRD_PARTY_LICENSES`・`README.md`・地図フッター等へ明記する。 |
+| CR-CMP-6 | 中 | 2. フォント・画像権利 | `scripts/generate-ogp.py`, `public/ogp.png`, `docs/ogp.png` | Windows システムフォント（`YuGothB.ttc`, `YuGothM.ttc`, `meiryo.ttc` 等）で OGP 画像を生成・公開コミットしている。Windows フォント利用規約の一次確認、または SIL OFL 等のオープンフォントへ切替えて再生成する。 |
+| CR-CMP-7 | 中 | 1. 依存管理・ライセンス | `scripts/generate-ogp.py`（Python `Pillow`） | `PIL` (`Pillow`) を使用しているが `requirements.txt` / `pyproject.toml` で未管理。`requirements-dev.txt` または `pyproject.toml` に依存・バージョン・ライセンス（MIT-CMU / HPND）を明記する。 |
+| CR-CMP-8 | 中 | 3. 機密情報・除外設定 | `.gitignore` | `.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`, `*.sqlite`, `*.db` の除外パターンが未設定（`*.local` のみ）。機密・鍵・ローカル DB ファイルの除外パターンを追記する。 |
+| CR-CMP-9 | 低 | 2. アセット権利・衛生 | `src/assets/react.svg`, `src/assets/vite.svg`, `src/assets/hero.png`, `public/icons.svg`, `docs/icons.svg` | コードから未参照の Vite 初期テンプレート由来アセット・ロゴが残存（`docs/icons.svg` は本番配信対象）。未使用アセットを削除し再ビルドする。 |
+| CR-CMP-10 | 低 | 3. 環境情報露出 | `Agent.md`, `Drops.md`, `README.md`, `scripts/port_helper.cjs`, `.zap/security-scan.md` | 公開リポジトリにローカル絶対パス・OS ユーザー名（`C:/Users/m03k0/...`, `D:\\dev\\...`）が混入。相対パス・環境変数参照・一般化表記へ置換する。 |
+| CR-CMP-11 | 低 | 4. 個人情報・プライバシー | Git コミット履歴 | 過去コミットに個人メール `m03k0103@gmail.com` が残存（直近コミットは noreply アドレスへ改善済）。今後も noreply 設定を維持する（秘匿が必要なら履歴書き換えを検討）。 |
+| CR-CMP-12 | 低 | 4. プライバシー表記 | `src/context/LanguageProvider.tsx`, `src/utils/themeUtils.ts`, `src/App.tsx` | `localStorage`（言語・テーマ）利用および Cloudflare Pages 配信に関する簡易プライバシー／データ利用表記が未記載。フッターまたはモーダルに簡易方針（Cookie/解析不使用、`localStorage` 用途等）を追加する。 |
+---
+
+### 2-6. 【Phase 6 完了 / Phase 7 計画策定済】Track [Refactor-Phase6And7] - リファクタリング Phase 6〜7（バンドル最適化・SSOT統一・コンポーネント分割・i18n集約）
+
+#### 背景・課題
+- Phase 1〜5 および Drop 48〜52 完了後、`docs/assets/index-*.js` が **498.63 kB**（gzip 134.05 kB）と Vite の 500 kB チャンク警告閾値直前に達している。
+- `getEntity` / `BaseEntity` の二重定義、`functions/ogpMeta.ts` の手動コピーに対する同期テスト欠如、未使用の旧 Schema 1.0 `*Year` メンバー属性の残存、300〜392行コンポーネントおよび 170 箇所以上の直書き多言語三項演算子が保守上の課題となっている。
+
+#### Change Request (CR) 表
+| CR ID | フェーズ | 対象項目 | 主な対象ファイル | ステータス |
+|:---:|:---:|:---|:---|:---:|
+| P6-A | Phase 6 | ルート遅延読み込み（`React.lazy` + `Suspense`）とチャンク分割（初期チャンク 498.63 kB → 93.81 kB / gzip 27.18 kB） | `src/App.tsx`, `vite.config.ts` | 完了 |
+| P6-B | Phase 6 | `getEntity` / `BaseEntity` の SSOT 統一と `StatsView.tsx` の `findFramework` 統一 | `src/utils/entityUtils.tsx`, `src/components/StatsView.tsx` | 完了 |
+| P6-C | Phase 6 | `functions/ogpMeta.ts` と本体データの同期ガードテスト追加（Vitest 4件追加・全件PASS） | `functions/ogpMeta.ts`, `src/utils/__tests__/ogpMetaSync.test.ts` | 完了 |
+| P6-D | Phase 6 | 旧 Schema 1.0 `*Year` メンバー属性の削除（`Framework.establishedYear` / `inForceYear` は維持） | `src/types/index.ts`, `src/utils/date.ts`, `src/utils/membershipUtils.ts`, `src/components/FrameworkView.tsx` | 完了 |
+| P7-A | Phase 7 | `CompareView.tsx`（392行）の比較プリセット・集合演算ロジック分離（`useFrameworkComparison`） | `src/components/CompareView.tsx` | 計画策定済 |
+| P7-B | Phase 7 | `CountryProfileModal.tsx`（307行）の統計グリッド・歴史的継承ブロック分割 | `src/components/CountryProfileModal.tsx` | 計画策定済 |
+| P7-C | Phase 7 | `routing.ts`（361行）デフォルトルート生成と `useAppRouter.ts`（323行）タイトル組み立ての整理 | `src/utils/routing.ts`, `src/hooks/useAppRouter.ts` | 計画策定済 |
+| P7-D | Phase 7 | 直書き多言語文字列（`language === 'ja' ? ... : ...`）の `translations.ts` 段階集約 | `src/i18n/translations.ts`, `src/components/stats/*`, `src/components/CompareView.tsx` | 計画策定済 |
+
 ---
 
 ## 3. 実装済 Drop一覧（Drop 1 〜 Drop 52）

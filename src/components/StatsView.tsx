@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import type { Country, StatIndicatorId } from '../types';
-import { FRAMEWORKS } from '../data/frameworks';
+import { FRAMEWORKS, findFramework } from '../data/frameworks';
 import { STAT_INDICATORS } from '../data/countryStats';
 import { WorldMap } from './WorldMap';
 import { FrameworkCombobox } from './FrameworkCombobox';
@@ -56,7 +56,7 @@ export const StatsView: React.FC<StatsViewProps> = ({
   // 選択枠組みオブジェクト
   const selectedFramework = useMemo(() => {
     if (selectedFrameworkId === 'all') return null;
-    return FRAMEWORKS.find((f) => f.id === selectedFrameworkId) || null;
+    return findFramework(selectedFrameworkId) || null;
   }, [selectedFrameworkId]);
 
   // 統計集計カスタムフック

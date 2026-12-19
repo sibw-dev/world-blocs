@@ -52,7 +52,7 @@ export function formatDateString(dateStr?: string, lang: Language = 'ja'): strin
  */
 export function getEffectiveMembershipYear(m: MembershipRecord): number | undefined {
   // 優先度: joined -> accession -> inForce -> ratified -> firstParticipated -> declarationSigned
-  //        -> negotiationsStarted -> negotiationsApproved -> candidate -> applied -> signed -> (移行互換プロパティ)
+  //        -> negotiationsStarted -> negotiationsApproved -> candidate -> applied -> signed
   const candidateVal =
     m.joined ||
     m.accession ||
@@ -64,16 +64,7 @@ export function getEffectiveMembershipYear(m: MembershipRecord): number | undefi
     m.negotiationsApproved ||
     m.candidate ||
     m.applied ||
-    m.signed ||
-    m.joinedYear ||
-    m.accessionYear ||
-    m.inForceYear ||
-    m.ratifiedYear ||
-    m.negotiationsStartedYear ||
-    m.negotiationsApprovedYear ||
-    m.candidateYear ||
-    m.appliedYear ||
-    m.signedYear;
+    m.signed;
 
   return extractYear(candidateVal);
 }
@@ -82,7 +73,7 @@ export function getEffectiveMembershipYear(m: MembershipRecord): number | undefi
  * 資格停止・脱退の年次（西暦数値）を取得
  */
 export function getInactiveYear(m: MembershipRecord): number | undefined {
-  const inactiveVal = m.withdrawn || m.suspended || m.withdrawalNotified || m.withdrawnYear || m.suspendedYear;
+  const inactiveVal = m.withdrawn || m.suspended || m.withdrawalNotified;
   return extractYear(inactiveVal);
 }
 
@@ -100,43 +91,43 @@ export function getMembershipDateDetail(
   displayText: string;
 } {
   // 1. 脱退
-  if (m.status === 'withdrawn' && (m.withdrawn || m.withdrawnYear)) {
-    const d = m.withdrawn ? formatDateString(m.withdrawn, lang) : `${m.withdrawnYear}${lang === 'ja' ? '年' : ''}`;
+  if (m.status === 'withdrawn' && m.withdrawn) {
+    const d = formatDateString(m.withdrawn, lang);
     const label = lang === 'ja' ? '脱退' : 'Withdrawn';
     return { type: 'withdrawn', label, dateText: d, displayText: `${d} (${label})` };
   }
 
   // 2. 資格停止
-  if (m.status === 'suspended' && (m.suspended || m.suspendedYear)) {
-    const d = m.suspended ? formatDateString(m.suspended, lang) : `${m.suspendedYear}${lang === 'ja' ? '年' : ''}`;
+  if (m.status === 'suspended' && m.suspended) {
+    const d = formatDateString(m.suspended, lang);
     const label = lang === 'ja' ? '停止' : 'Suspended';
     return { type: 'suspended', label, dateText: d, displayText: `${d} (${label})` };
   }
 
   // 3. 加入 (Accession)
-  if (m.accession || m.accessionYear) {
-    const d = m.accession ? formatDateString(m.accession, lang) : `${m.accessionYear}${lang === 'ja' ? '年' : ''}`;
+  if (m.accession) {
+    const d = formatDateString(m.accession, lang);
     const label = lang === 'ja' ? '加入' : 'Accession';
     return { type: 'accession', label, dateText: d, displayText: `${d} (${label})` };
   }
 
   // 4. 正式参加・加盟 (Joined)
-  if (m.joined || m.joinedYear) {
-    const d = m.joined ? formatDateString(m.joined, lang) : `${m.joinedYear}${lang === 'ja' ? '年' : ''}`;
+  if (m.joined) {
+    const d = formatDateString(m.joined, lang);
     const label = lang === 'ja' ? '参加/加盟' : 'Joined';
     return { type: 'joined', label, dateText: d, displayText: `${d} (${label})` };
   }
 
   // 5. 批准 (Ratified)
-  if (m.ratified || m.ratifiedYear) {
-    const d = m.ratified ? formatDateString(m.ratified, lang) : `${m.ratifiedYear}${lang === 'ja' ? '年' : ''}`;
+  if (m.ratified) {
+    const d = formatDateString(m.ratified, lang);
     const label = lang === 'ja' ? '批准' : 'Ratified';
     return { type: 'ratified', label, dateText: d, displayText: `${d} (${label})` };
   }
 
   // 6. 発効 (In force)
-  if (m.inForce || m.inForceYear) {
-    const d = m.inForce ? formatDateString(m.inForce, lang) : `${m.inForceYear}${lang === 'ja' ? '年' : ''}`;
+  if (m.inForce) {
+    const d = formatDateString(m.inForce, lang);
     const label = lang === 'ja' ? '発効' : 'In Force';
     return { type: 'inForce', label, dateText: d, displayText: `${d} (${label})` };
   }
@@ -156,36 +147,36 @@ export function getMembershipDateDetail(
   }
 
   // 9. 加盟交渉中・実質交渉開始 (Negotiations Started)
-  if (m.negotiationsStarted || m.negotiationsStartedYear) {
-    const d = m.negotiationsStarted ? formatDateString(m.negotiationsStarted, lang) : `${m.negotiationsStartedYear}${lang === 'ja' ? '年' : ''}`;
+  if (m.negotiationsStarted) {
+    const d = formatDateString(m.negotiationsStarted, lang);
     const label = lang === 'ja' ? '交渉開始' : 'Negotiations Started';
     return { type: 'negotiationsStarted', label, dateText: d, displayText: `${d} (${label})` };
   }
 
   // 10. 交渉開始決定・合意 (Negotiations Approved)
-  if (m.negotiationsApproved || m.negotiationsApprovedYear) {
-    const d = m.negotiationsApproved ? formatDateString(m.negotiationsApproved, lang) : `${m.negotiationsApprovedYear}${lang === 'ja' ? '年' : ''}`;
+  if (m.negotiationsApproved) {
+    const d = formatDateString(m.negotiationsApproved, lang);
     const label = lang === 'ja' ? '交渉決定' : 'Negotiations Approved';
     return { type: 'negotiationsApproved', label, dateText: d, displayText: `${d} (${label})` };
   }
 
   // 11. 候補認定 (Candidate)
-  if (m.candidate || m.candidateYear) {
-    const d = m.candidate ? formatDateString(m.candidate, lang) : `${m.candidateYear}${lang === 'ja' ? '年' : ''}`;
+  if (m.candidate) {
+    const d = formatDateString(m.candidate, lang);
     const label = lang === 'ja' ? '候補認定' : 'Candidate';
     return { type: 'candidate', label, dateText: d, displayText: `${d} (${label})` };
   }
 
   // 12. 署名 (Signed)
-  if (m.signed || m.signedYear) {
-    const d = m.signed ? formatDateString(m.signed, lang) : `${m.signedYear}${lang === 'ja' ? '年' : ''}`;
+  if (m.signed) {
+    const d = formatDateString(m.signed, lang);
     const label = lang === 'ja' ? '署名' : 'Signed';
     return { type: 'signed', label, dateText: d, displayText: `${d} (${label})` };
   }
 
   // 13. 加盟申請 (Applied)
-  if (m.applied || m.appliedYear) {
-    const d = m.applied ? formatDateString(m.applied, lang) : `${m.appliedYear}${lang === 'ja' ? '年' : ''}`;
+  if (m.applied) {
+    const d = formatDateString(m.applied, lang);
     const label = lang === 'ja' ? '申請' : 'Applied';
     return { type: 'applied', label, dateText: d, displayText: `${d} (${label})` };
   }

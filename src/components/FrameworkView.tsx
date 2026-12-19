@@ -75,10 +75,7 @@ export const FrameworkView: React.FC<FrameworkViewProps> = ({
         extractYear(m.candidate) ||
         extractYear(m.negotiationsApproved) ||
         extractYear(m.negotiationsStarted) ||
-        extractYear(m.applied) ||
-        m.signedYear ||
-        m.candidateYear ||
-        m.appliedYear;
+        extractYear(m.applied);
 
       res[m.countryCode] = {
         status: m.currentStatus,

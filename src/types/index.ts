@@ -133,19 +133,6 @@ export interface MembershipRecord {
   withdrawn?: DateString;          // 脱退が正式発効した日/年
 
   notes?: string;                  // 特記事項（例: "原加盟国", "2024年新規加盟"）
-
-  // 移行互換用フィールド (必要に応じて)
-  signedYear?: number;
-  ratifiedYear?: number;
-  accessionYear?: number;
-  inForceYear?: number;
-  joinedYear?: number;
-  candidateYear?: number;
-  negotiationsApprovedYear?: number;
-  negotiationsStartedYear?: number;
-  suspendedYear?: number;
-  withdrawnYear?: number;
-  appliedYear?: number;
 }
 
 export interface FrameworkSource {

@@ -18,14 +18,10 @@ export function computeMembershipStatusAtYear(
     extractYear(m.candidate) ||
     extractYear(m.negotiationsApproved) ||
     extractYear(m.negotiationsStarted) ||
-    extractYear(m.applied) ||
-    m.candidateYear ||
-    m.negotiationsStartedYear ||
-    m.appliedYear;
-  const signedYear = extractYear(m.signed) || m.signedYear;
-  const withdrawnYear =
-    extractYear(m.withdrawn) || extractYear(m.withdrawalNotified) || m.withdrawnYear;
-  const suspendedYear = extractYear(m.suspended) || m.suspendedYear;
+    extractYear(m.applied);
+  const signedYear = extractYear(m.signed);
+  const withdrawnYear = extractYear(m.withdrawn) || extractYear(m.withdrawalNotified);
+  const suspendedYear = extractYear(m.suspended);
 
   // 1. 加盟候補国、オブザーバー、パートナー、対話パートナーの場合
   if (
@@ -46,7 +42,7 @@ export function computeMembershipStatusAtYear(
     if (withdrawnYear && targetYear >= withdrawnYear) {
       currentStatus = 'withdrawn';
     } else if (effectiveJoinYear && targetYear >= effectiveJoinYear) {
-      currentStatus = m.joined || m.joinedYear ? 'member' : 'party';
+      currentStatus = m.joined ? 'member' : 'party';
     } else if (signedYear && targetYear >= signedYear) {
       currentStatus = 'signatory';
     } else {
@@ -58,7 +54,7 @@ export function computeMembershipStatusAtYear(
     if (suspendedYear && targetYear >= suspendedYear) {
       currentStatus = 'suspended';
     } else if (effectiveJoinYear && targetYear >= effectiveJoinYear) {
-      currentStatus = m.joined || m.joinedYear ? 'member' : 'party';
+      currentStatus = m.joined ? 'member' : 'party';
     } else if (signedYear && targetYear >= signedYear) {
       currentStatus = 'signatory';
     } else {

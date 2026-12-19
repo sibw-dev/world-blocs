@@ -1,17 +1,26 @@
-import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { useState, useMemo, useRef, useEffect, useCallback, lazy, Suspense } from 'react';
 import type { Country, StatIndicatorId } from './types';
 import { FRAMEWORKS } from './data/frameworks';
 import { getEntity } from './utils/countryUtils';
 import { Navbar } from './components/Navbar';
 import { FrameworkView } from './components/FrameworkView';
-import { CompareView } from './components/CompareView';
-import { CountryListView } from './components/CountryListView';
-import { StatsView } from './components/StatsView';
-import { CountryProfileModal } from './components/CountryProfileModal';
 import { Globe, ExternalLink, CheckCircle2 } from 'lucide-react';
 import { LanguageProvider } from './context/LanguageProvider';
 import { useLanguage } from './context/LanguageContext';
 import { useAppRouter } from './hooks/useAppRouter';
+
+const CompareView = lazy(() =>
+  import('./components/CompareView').then((m) => ({ default: m.CompareView }))
+);
+const CountryListView = lazy(() =>
+  import('./components/CountryListView').then((m) => ({ default: m.CountryListView }))
+);
+const StatsView = lazy(() =>
+  import('./components/StatsView').then((m) => ({ default: m.StatsView }))
+);
+const CountryProfileModal = lazy(() =>
+  import('./components/CountryProfileModal').then((m) => ({ default: m.CountryProfileModal }))
+);
 
 const CREATOR_GITHUB_URL = 'https://github.com/m03k0103';
 const PORTAL_URL = 'https://sibw.dev';
@@ -116,38 +125,66 @@ function AppContent() {
         )}
 
         {currentMode === 'compare' && (
-          <CompareView
-            onSelectCountry={handleSelectCountry}
-            selectedCountryAlpha3={modalCountry?.alpha3}
-            frameworkAId={compareAId}
-            frameworkBId={compareBId}
-            onCompareChange={handleCompareChange}
-          />
+          <Suspense
+            fallback={
+              <div className="py-16 text-center text-sm text-slate-500 dark:text-slate-400">
+                Loading...
+              </div>
+            }
+          >
+            <CompareView
+              onSelectCountry={handleSelectCountry}
+              selectedCountryAlpha3={modalCountry?.alpha3}
+              frameworkAId={compareAId}
+              frameworkBId={compareBId}
+              onCompareChange={handleCompareChange}
+            />
+          </Suspense>
         )}
 
         {currentMode === 'stats' && (
-          <StatsView
-            onSelectCountry={handleSelectCountry}
-            selectedCountryAlpha3={modalCountry?.alpha3}
-            activeIndicator={statsIndicator}
-            selectedFrameworkId={statsFrameworkId}
-            onIndicatorChange={(ind: StatIndicatorId) => handleStatsChange(ind, statsFrameworkId)}
-            onFrameworkChange={(fwId: string) => handleStatsChange(statsIndicator, fwId)}
-          />
+          <Suspense
+            fallback={
+              <div className="py-16 text-center text-sm text-slate-500 dark:text-slate-400">
+                Loading...
+              </div>
+            }
+          >
+            <StatsView
+              onSelectCountry={handleSelectCountry}
+              selectedCountryAlpha3={modalCountry?.alpha3}
+              activeIndicator={statsIndicator}
+              selectedFrameworkId={statsFrameworkId}
+              onIndicatorChange={(ind: StatIndicatorId) => handleStatsChange(ind, statsFrameworkId)}
+              onFrameworkChange={(fwId: string) => handleStatsChange(statsIndicator, fwId)}
+            />
+          </Suspense>
         )}
 
         {currentMode === 'country' && (
-          <CountryListView onSelectCountry={handleSelectCountry} />
+          <Suspense
+            fallback={
+              <div className="py-16 text-center text-sm text-slate-500 dark:text-slate-400">
+                Loading...
+              </div>
+            }
+          >
+            <CountryListView onSelectCountry={handleSelectCountry} />
+          </Suspense>
         )}
       </main>
 
       {/* 国詳細プロファイルモーダル */}
-      <CountryProfileModal
-        country={modalCountry}
-        onClose={() => handleSelectCountryCode(null)}
-        onSelectFramework={handleSelectFramework}
-        onShareCopied={showShareToast}
-      />
+      {modalCountry && (
+        <Suspense fallback={null}>
+          <CountryProfileModal
+            country={modalCountry}
+            onClose={() => handleSelectCountryCode(null)}
+            onSelectFramework={handleSelectFramework}
+            onShareCopied={showShareToast}
+          />
+        </Suspense>
+      )}
 
       {/* URLコピー完了トースト通知 */}
       {toastVisible && (
