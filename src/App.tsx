@@ -216,7 +216,7 @@ function AppContent() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-0.5 font-medium text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                 >
-                  <span>m03k0103</span>
+                  <span>kozzy (sibw.dev)</span>
                   <ExternalLink className="w-3 h-3 opacity-70" />
                 </a>
               </span>
