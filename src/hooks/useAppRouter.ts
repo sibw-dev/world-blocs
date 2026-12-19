@@ -1,12 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { ViewMode, Framework, StatIndicatorId } from '../types';
 import { findFramework } from '../utils/frameworkUtils';
-import { getEntity } from '../utils/countryUtils';
-import { STAT_INDICATORS } from '../data/statIndicators';
 import {
   DEFAULT_MAX_YEAR,
   parseRouteFromUrl,
   getTargetUrl,
+  formatDocumentTitle,
   type TargetUrlOptions,
 } from '../utils/routing';
 
@@ -278,44 +277,16 @@ export function useAppRouter(): AppRouterState {
 
   // 表示中の切り口に応じてドキュメントタイトルを動的更新
   useEffect(() => {
-    const baseTitle = 'World Blocs | 国際関係・同盟・条約データベース';
-    const countryEntity = selectedCountryCode ? getEntity(selectedCountryCode) : undefined;
-    const countrySuffix = countryEntity ? ` - ${countryEntity.nameJa}` : '';
-
-    if (currentMode === 'stats') {
-      const indMeta = STAT_INDICATORS[statsIndicator];
-      const fw = statsFrameworkId !== 'all' ? findFramework(statsFrameworkId) : null;
-      const fwPart = fw ? ` (${fw.acronym})` : '';
-      document.title = `統計マップ: ${indMeta.nameJa}${fwPart}${countrySuffix} | World Blocs`;
-      return;
-    }
-
-    if (currentMode === 'compare') {
-      const fA = compareAId ? findFramework(compareAId) : null;
-      const fB = compareBId ? findFramework(compareBId) : null;
-      if (fA && fB) {
-        document.title = `${fA.acronym} × ${fB.acronym} 比較${countrySuffix} | World Blocs`;
-      } else {
-        document.title = `枠組み比較${countrySuffix} | World Blocs`;
-      }
-      return;
-    }
-
-    if (currentMode === 'country') {
-      document.title = `国・地域一覧${countrySuffix} | World Blocs`;
-      return;
-    }
-
-    if (selectedFramework) {
-      const yearPart =
-        frameworkYear !== DEFAULT_MAX_YEAR ? ` (${frameworkYear}年)` : '';
-      document.title = `${selectedFramework.acronym} (${selectedFramework.nameJa})${yearPart}${countrySuffix} | World Blocs`;
-      return;
-    }
-
-    document.title = countryEntity
-      ? `${countryEntity.nameJa} (${countryEntity.alpha3}) | World Blocs`
-      : baseTitle;
+    document.title = formatDocumentTitle({
+      mode: currentMode,
+      selectedFramework,
+      compareAId,
+      compareBId,
+      selectedCountryCode,
+      statsIndicator,
+      statsFrameworkId,
+      frameworkYear,
+    });
   }, [
     currentMode,
     selectedFramework,

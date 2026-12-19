@@ -4,6 +4,7 @@ import {
   parseRouteFromUrl,
   getTargetUrl,
   formatFrameworkSlug,
+  formatDocumentTitle,
 } from '../routing';
 import { findFramework } from '../frameworkUtils';
 import { resolveDynamicOgp, isSocialCrawler } from '../../../functions/ogpMeta';
@@ -189,5 +190,112 @@ describe('routing', () => {
     expect(ogpStats.isDefault).toBe(false);
     expect(ogpStats.title).toContain('所得水準別分類');
     expect(ogpStats.title).toContain('G20');
+  });
+
+  it('formats document.title across view modes via formatDocumentTitle', () => {
+    const nato = findFramework('nato')!;
+
+    expect(
+      formatDocumentTitle({
+        mode: 'framework',
+        selectedFramework: null,
+        compareAId: '',
+        compareBId: '',
+        selectedCountryCode: null,
+        statsIndicator: 'population',
+        statsFrameworkId: 'all',
+        frameworkYear: DEFAULT_MAX_YEAR,
+      })
+    ).toBe('World Blocs | 国際関係・同盟・条約データベース');
+
+    expect(
+      formatDocumentTitle({
+        mode: 'framework',
+        selectedFramework: null,
+        compareAId: '',
+        compareBId: '',
+        selectedCountryCode: 'JPN',
+        statsIndicator: 'population',
+        statsFrameworkId: 'all',
+        frameworkYear: DEFAULT_MAX_YEAR,
+      })
+    ).toBe('日本 (JPN) | World Blocs');
+
+    expect(
+      formatDocumentTitle({
+        mode: 'framework',
+        selectedFramework: nato,
+        compareAId: '',
+        compareBId: '',
+        selectedCountryCode: 'POL',
+        statsIndicator: 'population',
+        statsFrameworkId: 'all',
+        frameworkYear: 1999,
+      })
+    ).toBe('NATO (北大西洋条約機構) (1999年) - ポーランド | World Blocs');
+
+    expect(
+      formatDocumentTitle({
+        mode: 'compare',
+        selectedFramework: null,
+        compareAId: 'nato',
+        compareBId: 'eu',
+        selectedCountryCode: null,
+        statsIndicator: 'population',
+        statsFrameworkId: 'all',
+        frameworkYear: DEFAULT_MAX_YEAR,
+      })
+    ).toBe('NATO × EU 比較 | World Blocs');
+
+    expect(
+      formatDocumentTitle({
+        mode: 'compare',
+        selectedFramework: null,
+        compareAId: '',
+        compareBId: '',
+        selectedCountryCode: null,
+        statsIndicator: 'population',
+        statsFrameworkId: 'all',
+        frameworkYear: DEFAULT_MAX_YEAR,
+      })
+    ).toBe('枠組み比較 | World Blocs');
+
+    expect(
+      formatDocumentTitle({
+        mode: 'stats',
+        selectedFramework: null,
+        compareAId: '',
+        compareBId: '',
+        selectedCountryCode: 'USA',
+        statsIndicator: 'income_level',
+        statsFrameworkId: 'g20',
+        frameworkYear: DEFAULT_MAX_YEAR,
+      })
+    ).toContain('G20');
+    expect(
+      formatDocumentTitle({
+        mode: 'stats',
+        selectedFramework: null,
+        compareAId: '',
+        compareBId: '',
+        selectedCountryCode: 'USA',
+        statsIndicator: 'income_level',
+        statsFrameworkId: 'g20',
+        frameworkYear: DEFAULT_MAX_YEAR,
+      })
+    ).toContain('アメリカ合衆国');
+
+    expect(
+      formatDocumentTitle({
+        mode: 'country',
+        selectedFramework: null,
+        compareAId: '',
+        compareBId: '',
+        selectedCountryCode: null,
+        statsIndicator: 'population',
+        statsFrameworkId: 'all',
+        frameworkYear: DEFAULT_MAX_YEAR,
+      })
+    ).toBe('国・地域一覧 | World Blocs');
   });
 });

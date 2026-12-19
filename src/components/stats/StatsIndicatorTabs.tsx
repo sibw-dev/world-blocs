@@ -1,6 +1,7 @@
 import React from 'react';
 import type { StatIndicatorId, Language } from '../../types';
 import { Users, DollarSign, TrendingUp, Sparkles, Landmark } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface StatsIndicatorTabsProps {
   activeIndicator: StatIndicatorId;
@@ -11,8 +12,8 @@ interface StatsIndicatorTabsProps {
 export const StatsIndicatorTabs: React.FC<StatsIndicatorTabsProps> = ({
   activeIndicator,
   onSelectIndicator,
-  language,
 }) => {
+  const { t } = useLanguage();
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
       {/* 人口 */}
@@ -25,7 +26,7 @@ export const StatsIndicatorTabs: React.FC<StatsIndicatorTabsProps> = ({
         }`}
       >
         <Users className="w-4 h-4 shrink-0" />
-        <span>{language === 'ja' ? '人口' : 'Population'}</span>
+        <span>{t('statsTabPopulation')}</span>
       </button>
 
       {/* 名目GDP */}
@@ -38,7 +39,7 @@ export const StatsIndicatorTabs: React.FC<StatsIndicatorTabsProps> = ({
         }`}
       >
         <DollarSign className="w-4 h-4 shrink-0" />
-        <span>{language === 'ja' ? '名目GDP' : 'Nominal GDP'}</span>
+        <span>{t('statsTabGdp')}</span>
       </button>
 
       {/* 一人当たりGDP */}
@@ -51,7 +52,7 @@ export const StatsIndicatorTabs: React.FC<StatsIndicatorTabsProps> = ({
         }`}
       >
         <TrendingUp className="w-4 h-4 shrink-0" />
-        <span>{language === 'ja' ? '一人当たりGDP' : 'GDP per Capita'}</span>
+        <span>{t('statsTabGdpPerCapita')}</span>
       </button>
 
       {/* ジェンダーギャップ */}
@@ -64,7 +65,7 @@ export const StatsIndicatorTabs: React.FC<StatsIndicatorTabsProps> = ({
         }`}
       >
         <Sparkles className="w-4 h-4 shrink-0" />
-        <span>{language === 'ja' ? 'ジェンダーギャップ' : 'Gender Gap'}</span>
+        <span>{t('statsTabGenderGap')}</span>
       </button>
 
       {/* 世銀所得水準 */}
@@ -77,7 +78,7 @@ export const StatsIndicatorTabs: React.FC<StatsIndicatorTabsProps> = ({
         }`}
       >
         <Landmark className="w-4 h-4 shrink-0" />
-        <span>{language === 'ja' ? '世銀所得水準' : 'Income Level'}</span>
+        <span>{t('statsTabIncomeLevel')}</span>
       </button>
     </div>
   );

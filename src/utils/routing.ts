@@ -1,6 +1,7 @@
 import type { ViewMode, Framework, StatIndicatorId } from '../types';
 import { findFramework, normalizeFrameworkKey } from './frameworkUtils';
 import { getEntity } from './countryUtils';
+import { STAT_INDICATORS } from '../data/statIndicators';
 
 export const DEFAULT_MAX_YEAR = 2026;
 
@@ -43,6 +44,79 @@ export interface TargetUrlOptions {
   statsFrameworkId?: string;
   frameworkYear?: number | null;
   frameworkTab?: 'map' | 'table';
+}
+
+function createDefaultRoute(overrides: Partial<ParsedRoute> = {}): ParsedRoute {
+  return {
+    mode: 'framework',
+    framework: null,
+    compareA: null,
+    compareB: null,
+    countryCode: null,
+    statsIndicator: 'population',
+    statsFrameworkId: 'all',
+    frameworkYear: null,
+    frameworkTab: 'map',
+    ...overrides,
+  };
+}
+
+export interface DocumentTitleParams {
+  mode: ViewMode;
+  selectedFramework: Framework | null;
+  compareAId: string;
+  compareBId: string;
+  selectedCountryCode: string | null;
+  statsIndicator: StatIndicatorId;
+  statsFrameworkId: string;
+  frameworkYear: number;
+}
+
+/**
+ * 表示中の切り口に応じてドキュメントタイトル文字列を組み立てる
+ */
+export function formatDocumentTitle({
+  mode,
+  selectedFramework,
+  compareAId,
+  compareBId,
+  selectedCountryCode,
+  statsIndicator,
+  statsFrameworkId,
+  frameworkYear,
+}: DocumentTitleParams): string {
+  const baseTitle = 'World Blocs | 国際関係・同盟・条約データベース';
+  const countryEntity = selectedCountryCode ? getEntity(selectedCountryCode) : undefined;
+  const countrySuffix = countryEntity ? ` - ${countryEntity.nameJa}` : '';
+
+  if (mode === 'stats') {
+    const indMeta = STAT_INDICATORS[statsIndicator];
+    const fw = statsFrameworkId !== 'all' ? findFramework(statsFrameworkId) : null;
+    const fwPart = fw ? ` (${fw.acronym})` : '';
+    return `統計マップ: ${indMeta.nameJa}${fwPart}${countrySuffix} | World Blocs`;
+  }
+
+  if (mode === 'compare') {
+    const fA = compareAId ? findFramework(compareAId) : null;
+    const fB = compareBId ? findFramework(compareBId) : null;
+    if (fA && fB) {
+      return `${fA.acronym} × ${fB.acronym} 比較${countrySuffix} | World Blocs`;
+    }
+    return `枠組み比較${countrySuffix} | World Blocs`;
+  }
+
+  if (mode === 'country') {
+    return `国・地域一覧${countrySuffix} | World Blocs`;
+  }
+
+  if (selectedFramework) {
+    const yearPart = frameworkYear !== DEFAULT_MAX_YEAR ? ` (${frameworkYear}年)` : '';
+    return `${selectedFramework.acronym} (${selectedFramework.nameJa})${yearPart}${countrySuffix} | World Blocs`;
+  }
+
+  return countryEntity
+    ? `${countryEntity.nameJa} (${countryEntity.alpha3}) | World Blocs`
+    : baseTitle;
 }
 
 function parseDetailParams(params: URLSearchParams) {
@@ -107,17 +181,12 @@ export function parseRouteFromUrl(
 
   // 1-0. 統計マップパス: /stats
   if (segments.length > 0 && segments[0].toLowerCase() === 'stats') {
-    return {
+    return createDefaultRoute({
       mode: 'stats',
-      framework: null,
-      compareA: null,
-      compareB: null,
       countryCode: detail.countryCode,
       statsIndicator: detail.statsIndicator,
       statsFrameworkId: detail.statsFrameworkId,
-      frameworkYear: null,
-      frameworkTab: 'map',
-    };
+    });
   }
 
   // 1-1. 掛け合わせ比較パス: /compare/...
@@ -139,17 +208,12 @@ export function parseRouteFromUrl(
       }
     }
 
-    return {
+    return createDefaultRoute({
       mode: 'compare',
-      framework: null,
       compareA: compA,
       compareB: compB,
       countryCode: detail.countryCode,
-      statsIndicator: 'population',
-      statsFrameworkId: 'all',
-      frameworkYear: null,
-      frameworkTab: 'map',
-    };
+    });
   }
 
   // 1-2. 国一覧パス: /countries または /country
@@ -157,34 +221,23 @@ export function parseRouteFromUrl(
     segments.length > 0 &&
     (segments[0].toLowerCase() === 'countries' || segments[0].toLowerCase() === 'country')
   ) {
-    return {
+    return createDefaultRoute({
       mode: 'country',
-      framework: null,
-      compareA: null,
-      compareB: null,
       countryCode: detail.countryCode,
-      statsIndicator: 'population',
-      statsFrameworkId: 'all',
-      frameworkYear: null,
-      frameworkTab: 'map',
-    };
+    });
   }
 
   // 1-3. 枠組み個別パス: /{ACRONYM}（例: /NATO, /Pax-Silica）
   if (segments.length > 0 && segments[0] !== 'index.html') {
     const matched = findFramework(segments[0]);
     if (matched) {
-      return {
+      return createDefaultRoute({
         mode: 'framework',
         framework: matched,
-        compareA: null,
-        compareB: null,
         countryCode: detail.countryCode,
-        statsIndicator: 'population',
-        statsFrameworkId: 'all',
         frameworkYear: detail.frameworkYear,
         frameworkTab: detail.frameworkTab,
-      };
+      });
     }
   }
 
@@ -213,61 +266,40 @@ export function parseRouteFromUrl(
     if (qParamA) compA = findFramework(qParamA);
     if (qParamB) compB = findFramework(qParamB);
 
-    return {
+    return createDefaultRoute({
       mode: 'compare',
-      framework: null,
       compareA: compA,
       compareB: compB,
       countryCode: detail.countryCode,
-      statsIndicator: 'population',
-      statsFrameworkId: 'all',
-      frameworkYear: null,
-      frameworkTab: 'map',
-    };
+    });
   }
 
   if (qMode === 'stats') {
-    return {
+    return createDefaultRoute({
       mode: 'stats',
-      framework: null,
-      compareA: null,
-      compareB: null,
       countryCode: detail.countryCode,
       statsIndicator: detail.statsIndicator,
       statsFrameworkId: detail.statsFrameworkId,
-      frameworkYear: null,
-      frameworkTab: 'map',
-    };
+    });
   }
 
   if (qMode === 'country' || qMode === 'countries') {
-    return {
+    return createDefaultRoute({
       mode: 'country',
-      framework: null,
-      compareA: null,
-      compareB: null,
       countryCode: detail.countryCode,
-      statsIndicator: 'population',
-      statsFrameworkId: 'all',
-      frameworkYear: null,
-      frameworkTab: 'map',
-    };
+    });
   }
 
   if (qFramework) {
     const matched = findFramework(qFramework);
     if (matched) {
-      return {
+      return createDefaultRoute({
         mode: 'framework',
         framework: matched,
-        compareA: null,
-        compareB: null,
         countryCode: detail.countryCode,
-        statsIndicator: 'population',
-        statsFrameworkId: 'all',
         frameworkYear: detail.frameworkYear,
         frameworkTab: detail.frameworkTab,
-      };
+      });
     }
   }
 
@@ -279,61 +311,39 @@ export function parseRouteFromUrl(
     if (hashSegments.length > 0 && hashSegments[0].toLowerCase() === 'compare') {
       const compA = hashSegments[1] ? findFramework(hashSegments[1]) : null;
       const compB = hashSegments[2] ? findFramework(hashSegments[2]) : null;
-      return {
+      return createDefaultRoute({
         mode: 'compare',
-        framework: null,
         compareA: compA,
         compareB: compB,
         countryCode: detail.countryCode,
-        statsIndicator: 'population',
-        statsFrameworkId: 'all',
-        frameworkYear: null,
-        frameworkTab: 'map',
-      };
+      });
     }
     if (hashSegments.length > 0 && hashSegments[0].toLowerCase() === 'stats') {
-      return {
+      return createDefaultRoute({
         mode: 'stats',
-        framework: null,
-        compareA: null,
-        compareB: null,
         countryCode: detail.countryCode,
         statsIndicator: detail.statsIndicator,
         statsFrameworkId: detail.statsFrameworkId,
-        frameworkYear: null,
-        frameworkTab: 'map',
-      };
+      });
     }
     if (hashSegments.length > 0) {
       const matched = findFramework(hashSegments[0]);
       if (matched) {
-        return {
+        return createDefaultRoute({
           mode: 'framework',
           framework: matched,
-          compareA: null,
-          compareB: null,
           countryCode: detail.countryCode,
-          statsIndicator: 'population',
-          statsFrameworkId: 'all',
           frameworkYear: detail.frameworkYear,
           frameworkTab: detail.frameworkTab,
-        };
+        });
       }
     }
   }
 
   // デフォルト: 枠組み未選択（ホーム画面）
-  return {
-    mode: 'framework',
-    framework: null,
-    compareA: null,
-    compareB: null,
+  return createDefaultRoute({
     countryCode: detail.countryCode,
-    statsIndicator: 'population',
-    statsFrameworkId: 'all',
-    frameworkYear: null,
-    frameworkTab: 'map',
-  };
+  });
 }
 
 // 状態から目標URLを生成するヘルパー

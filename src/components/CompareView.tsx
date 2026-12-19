@@ -1,15 +1,12 @@
-import React, { useState, useMemo } from 'react';
+import React from 'react';
 import type { Country } from '../types';
 import { FRAMEWORKS } from '../data/frameworks';
-import { getEntity } from '../data/countries';
-import type { BaseEntity } from '../data/countries';
 import { WorldMap } from './WorldMap';
-import type { CountryMapData } from './WorldMap';
 import { FrameworkCombobox } from './FrameworkCombobox';
 import { Sparkles } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { findFramework, getFrameworkFullMemberCodes } from '../utils/frameworkUtils';
 import { getLocalizedName } from '../utils/i18nUtils';
+import { COMPARE_PRESETS, useFrameworkComparison } from '../hooks/useFrameworkComparison';
 
 interface CompareViewProps {
   onSelectCountry: (country: Country) => void;
@@ -27,116 +24,24 @@ export const CompareView: React.FC<CompareViewProps> = ({
   onCompareChange,
 }) => {
   const { t, language } = useLanguage();
-  const [internalAId, setInternalAId] = useState<string>('');
-  const [internalBId, setInternalBId] = useState<string>('');
-  const [filterIntersection, setFilterIntersection] = useState<'all' | 'both' | 'a_only' | 'b_only'>('all');
-
-  const activeAId = propFrameworkAId !== undefined ? propFrameworkAId : internalAId;
-  const activeBId = propFrameworkBId !== undefined ? propFrameworkBId : internalBId;
-
-  const handleSelectFrameworkA = (newA: string) => {
-    setInternalAId(newA);
-    onCompareChange?.(newA, activeBId);
-  };
-
-  const handleSelectFrameworkB = (newB: string) => {
-    setInternalBId(newB);
-    onCompareChange?.(activeAId, newB);
-  };
-
-  const handleSelectPreset = (newA: string, newB: string) => {
-    setInternalAId(newA);
-    setInternalBId(newB);
-    onCompareChange?.(newA, newB);
-  };
-
-  const frameworkA = useMemo(
-    () => (activeAId ? findFramework(activeAId) : null),
-    [activeAId]
-  );
-  const frameworkB = useMemo(
-    () => (activeBId ? findFramework(activeBId) : null),
-    [activeBId]
-  );
-
-  // 正式構成員コードを取得
-  const validMembersA = useMemo(
-    () => (frameworkA ? getFrameworkFullMemberCodes(frameworkA) : new Set<string>()),
-    [frameworkA]
-  );
-
-  const validMembersB = useMemo(
-    () => (frameworkB ? getFrameworkFullMemberCodes(frameworkB) : new Set<string>()),
-    [frameworkB]
-  );
-
-  // 重複（積集合）、Aのみ、Bのみの分類
-  const comparisonResults = useMemo(() => {
-    const both: BaseEntity[] = [];
-    const aOnly: BaseEntity[] = [];
-    const bOnly: BaseEntity[] = [];
-
-    const allCountryCodes = new Set([...validMembersA, ...validMembersB]);
-
-    allCountryCodes.forEach((code) => {
-      const inA = validMembersA.has(code);
-      const inB = validMembersB.has(code);
-      const country = getEntity(code);
-      if (!country) return;
-
-      if (inA && inB) {
-        both.push(country);
-      } else if (inA) {
-        aOnly.push(country);
-      } else if (inB) {
-        bOnly.push(country);
-      }
-    });
-
-    if (language === 'en') {
-      both.sort((x, y) => x.nameEn.localeCompare(y.nameEn, 'en'));
-      aOnly.sort((x, y) => x.nameEn.localeCompare(y.nameEn, 'en'));
-      bOnly.sort((x, y) => x.nameEn.localeCompare(y.nameEn, 'en'));
-    } else {
-      both.sort((x, y) => x.nameJa.localeCompare(y.nameJa, 'ja'));
-      aOnly.sort((x, y) => x.nameJa.localeCompare(y.nameJa, 'ja'));
-      bOnly.sort((x, y) => x.nameJa.localeCompare(y.nameJa, 'ja'));
-    }
-
-    return { both, aOnly, bOnly };
-  }, [validMembersA, validMembersB, language]);
-
-  // 地図用のデータマップ
-  const mapData = useMemo(() => {
-    const res: Record<string, CountryMapData> = {};
-
-    comparisonResults.both.forEach((c) => {
-      res[c.alpha3] = { inFrameworkA: true, inFrameworkB: true };
-    });
-    comparisonResults.aOnly.forEach((c) => {
-      res[c.alpha3] = { inFrameworkA: true, inFrameworkB: false };
-    });
-    comparisonResults.bOnly.forEach((c) => {
-      res[c.alpha3] = { inFrameworkA: false, inFrameworkB: true };
-    });
-
-    return res;
-  }, [comparisonResults]);
-
-  // クイック比較プリセット
-  const presets = [
-    { title: 'WAICO × Pax Silica', a: 'waico', b: 'pax_silica' },
-    { title: 'CIS × GUAM', a: 'cis', b: 'guam' },
-    { title: 'CIS × EAEU', a: 'cis', b: 'eaeu' },
-    { title: 'EU × NATO', a: 'eu', b: 'nato' },
-    { title: 'NATO × OSCE', a: 'nato', b: 'osce' },
-    { title: 'EU × EEA', a: 'eu', b: 'eea' },
-    { title: 'P5 × G7', a: 'p5', b: 'g7' },
-    { title: 'OECD × BRICS', a: 'oecd', b: 'brics' },
-    { title: 'CPTPP × RCEP', a: 'cptpp', b: 'rcep' },
-    { title: 'G7 × BRICS', a: 'g7', b: 'brics' },
-    { title: 'NPT × TPNW', a: 'npt', b: 'tpnw' },
-  ];
+  const {
+    activeAId,
+    activeBId,
+    frameworkA,
+    frameworkB,
+    filterIntersection,
+    setFilterIntersection,
+    handleSelectFrameworkA,
+    handleSelectFrameworkB,
+    handleSelectPreset,
+    comparisonResults,
+    mapData,
+  } = useFrameworkComparison({
+    propFrameworkAId,
+    propFrameworkBId,
+    onCompareChange,
+    language,
+  });
 
   return (
     <div className="space-y-6">
@@ -147,7 +52,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
           {t('compareFeaturedPresets')}
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-11 gap-2">
-          {presets.map((p) => (
+          {COMPARE_PRESETS.map((p) => (
             <button
               key={p.title}
               onClick={() => handleSelectPreset(p.a, p.b)}
@@ -170,7 +75,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
           <div className="flex items-center gap-2 mb-2">
             <span className="w-3 h-3 rounded-full bg-blue-600"></span>
             <span className="text-xs font-bold text-blue-700 dark:text-blue-300 uppercase tracking-wide">
-              {language === 'ja' ? '枠組み A（青色）' : 'Framework A (Blue)'}
+              {t('compareFrameworkALabel')}
             </span>
           </div>
           <FrameworkCombobox
@@ -186,7 +91,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
             </div>
           ) : (
             <div className="text-xs text-slate-400 dark:text-slate-500 mt-2 italic">
-              {language === 'ja' ? '枠組み A を選択してください' : 'Please select Framework A'}
+              {t('compareSelectAPrompt')}
             </div>
           )}
         </div>
@@ -196,7 +101,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
           <div className="flex items-center gap-2 mb-2">
             <span className="w-3 h-3 rounded-full bg-red-600"></span>
             <span className="text-xs font-bold text-red-700 dark:text-red-300 uppercase tracking-wide">
-              {language === 'ja' ? '枠組み B（赤色）' : 'Framework B (Red)'}
+              {t('compareFrameworkBLabel')}
             </span>
           </div>
           <FrameworkCombobox
@@ -212,7 +117,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
             </div>
           ) : (
             <div className="text-xs text-slate-400 dark:text-slate-500 mt-2 italic">
-              {language === 'ja' ? '枠組み B を選択してください' : 'Please select Framework B'}
+              {t('compareSelectBPrompt')}
             </div>
           )}
         </div>
@@ -231,7 +136,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
         >
           <div className="flex items-center justify-between">
             <div className="text-xs font-bold uppercase tracking-wider opacity-80">
-              {frameworkA ? `${frameworkA.acronym} ${t('compareAOnlyCount')}` : (language === 'ja' ? '枠組み A のみ' : 'Framework A only')}
+              {frameworkA ? `${frameworkA.acronym} ${t('compareAOnlyCount')}` : t('compareAOnlyDefault')}
             </div>
             <span className="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
           </div>
@@ -241,7 +146,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
           </div>
           <div className="text-xs opacity-75 mt-1 truncate">
             {frameworkA
-              ? (comparisonResults.aOnly.map((c) => getLocalizedName(c, language)).join(', ') || (language === 'ja' ? 'なし' : 'None'))
+              ? (comparisonResults.aOnly.map((c) => getLocalizedName(c, language)).join(', ') || t('compareNone'))
               : '-'}
           </div>
         </div>
@@ -257,7 +162,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
         >
           <div className="flex items-center justify-between">
             <div className="text-xs font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300">
-              ★ {language === 'ja' ? '両方に参加（重複）' : 'Both (Intersection)'}
+              ★ {t('compareBothLabel')}
             </div>
             <span className="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
           </div>
@@ -267,7 +172,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
           </div>
           <div className="text-xs text-purple-600 dark:text-purple-300 mt-1 truncate">
             {frameworkA && frameworkB
-              ? (comparisonResults.both.map((c) => getLocalizedName(c, language)).join(', ') || (language === 'ja' ? '該当なし' : 'None'))
+              ? (comparisonResults.both.map((c) => getLocalizedName(c, language)).join(', ') || t('compareNoMatch'))
               : '-'}
           </div>
         </div>
@@ -283,7 +188,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
         >
           <div className="flex items-center justify-between">
             <div className="text-xs font-bold uppercase tracking-wider opacity-80">
-              {frameworkB ? `${frameworkB.acronym} ${t('compareBOnlyCount')}` : (language === 'ja' ? '枠組み B のみ' : 'Framework B only')}
+              {frameworkB ? `${frameworkB.acronym} ${t('compareBOnlyCount')}` : t('compareBOnlyDefault')}
             </div>
             <span className="w-2.5 h-2.5 rounded-full bg-red-500"></span>
           </div>
@@ -293,7 +198,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
           </div>
           <div className="text-xs opacity-75 mt-1 truncate">
             {frameworkB
-              ? (comparisonResults.bOnly.map((c) => getLocalizedName(c, language)).join(', ') || (language === 'ja' ? 'なし' : 'None'))
+              ? (comparisonResults.bOnly.map((c) => getLocalizedName(c, language)).join(', ') || t('compareNone'))
               : '-'}
           </div>
         </div>
@@ -305,15 +210,15 @@ export const CompareView: React.FC<CompareViewProps> = ({
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-full bg-[#8b5cf6]"></span>
-              {language === 'ja' ? '両方に参加' : 'Members of Both'}
+              {t('compareBothLegend')}
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-full bg-[#3b82f6]"></span>
-              {frameworkA ? `${frameworkA.acronym} ${language === 'ja' ? 'のみ' : 'only'}` : (language === 'ja' ? '枠組みAのみ' : 'Framework A only')}
+              {frameworkA ? `${frameworkA.acronym} ${t('compareOnlySuffix')}` : t('compareAOnlyDefault')}
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-full bg-[#ef4444]"></span>
-              {frameworkB ? `${frameworkB.acronym} ${language === 'ja' ? 'のみ' : 'only'}` : (language === 'ja' ? '枠組みBのみ' : 'Framework B only')}
+              {frameworkB ? `${frameworkB.acronym} ${t('compareOnlySuffix')}` : t('compareBOnlyDefault')}
             </span>
           </div>
           <div>{t('mapClickTip')}</div>
@@ -325,8 +230,8 @@ export const CompareView: React.FC<CompareViewProps> = ({
           colorA="#3b82f6"
           colorB="#ef4444"
           colorBoth="#8b5cf6"
-          labelA={frameworkA?.acronym || (language === 'ja' ? '枠組みA' : 'Framework A')}
-          labelB={frameworkB?.acronym || (language === 'ja' ? '枠組みB' : 'Framework B')}
+          labelA={frameworkA?.acronym || t('compareFrameworkAShort')}
+          labelB={frameworkB?.acronym || t('compareFrameworkBShort')}
           hasFrameworkSelected={Boolean(frameworkA || frameworkB)}
           onSelectCountry={onSelectCountry}
           selectedCountryAlpha3={selectedCountryAlpha3}
@@ -336,13 +241,13 @@ export const CompareView: React.FC<CompareViewProps> = ({
       {/* 比較国一覧タグクラウド */}
       <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
         <h3 className="font-bold text-sm text-slate-800 dark:text-slate-200 flex items-center justify-between">
-          <span>{language === 'ja' ? '重複・参加国の詳細内訳' : 'Detailed Member Breakdown'}</span>
+          <span>{t('compareBreakdownTitle')}</span>
           {filterIntersection !== 'all' && (
             <button
               onClick={() => setFilterIntersection('all')}
               className="text-xs text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
             >
-              {language === 'ja' ? 'フィルター解除（すべて表示）' : 'Clear filter (Show all)'}
+              {t('compareClearFilter')}
             </button>
           )}
         </h3>

@@ -5,6 +5,7 @@ import {
   formatStatValue,
   INCOME_LEVEL_CONFIG,
 } from '../../data/countryStats';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface StatsLegendProps {
   activeIndicator: StatIndicatorId;
@@ -23,6 +24,7 @@ export const StatsLegend: React.FC<StatsLegendProps> = ({
   averageValue,
   language,
 }) => {
+  const { t } = useLanguage();
   const indicatorMeta = STAT_INDICATORS[activeIndicator];
 
   return (
@@ -30,13 +32,9 @@ export const StatsLegend: React.FC<StatsLegendProps> = ({
       {activeIndicator === 'income_level' ? (
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <span>
-              {language === 'ja'
-                ? '世界銀行 所得水準分類 (FY2025 Atlas方式 GNI基準)'
-                : 'World Bank Income Groups (FY2025 Atlas GNI)'}
-            </span>
+            <span>{t('statsLegendIncomeTitle')}</span>
             <span className="text-[11px] font-normal text-slate-500">
-              {language === 'ja' ? '※ 4区分カテゴリカル塗色' : '* 4-tier categorical color coding'}
+              {t('statsLegendIncomeNote')}
             </span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -93,15 +91,11 @@ export const StatsLegend: React.FC<StatsLegendProps> = ({
       ) : (
         <>
           <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <span>{language === 'ja' ? '指標カラースケール' : 'Indicator Color Scale'}</span>
+            <span>{t('statsLegendColorScale')}</span>
             <span className="text-[11px] font-normal text-slate-500">
               {indicatorMeta.scaleType === 'log'
-                ? language === 'ja'
-                  ? '※ 桁数差を明瞭化するため対数スケール(Log10)で塗色'
-                  : '* Logarithmic scale (Log10) applied'
-                : language === 'ja'
-                ? '※ 線形スケール(0.50〜0.95)'
-                : '* Linear scale (0.50 - 0.95)'}
+                ? t('statsLegendLogNote')
+                : t('statsLegendLinearNote')}
             </span>
           </div>
 
@@ -116,15 +110,15 @@ export const StatsLegend: React.FC<StatsLegendProps> = ({
           {/* 最小・中間・最大値ラベル */}
           <div className="flex items-center justify-between text-[11px] font-mono tabular-nums font-medium text-slate-600 dark:text-slate-400">
             <span>
-              {language === 'ja' ? '最小: ' : 'Min: '}
+              {t('statsLegendMin')}
               {formatStatValue(activeIndicator, minVal, language)}
             </span>
             <span>
-              {language === 'ja' ? '平均: ' : 'Avg: '}
+              {t('statsLegendAvg')}
               {formatStatValue(activeIndicator, averageValue, language)}
             </span>
             <span>
-              {language === 'ja' ? '最大: ' : 'Max: '}
+              {t('statsLegendMax')}
               {formatStatValue(activeIndicator, maxVal, language)}
             </span>
           </div>
@@ -135,7 +129,7 @@ export const StatsLegend: React.FC<StatsLegendProps> = ({
       <div className="flex items-center gap-4 pt-1.5 border-t border-slate-200/60 dark:border-slate-700/40 text-[11px] text-slate-500 dark:text-slate-400">
         <div className="flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-full bg-slate-300 dark:bg-slate-700 border border-slate-400 dark:border-slate-600" />
-          <span>{language === 'ja' ? 'データ未集計 / 対象外' : 'No data / Filtered out'}</span>
+          <span>{t('statsLegendNoData')}</span>
         </div>
         {selectedFramework && (
           <div className="text-slate-400 italic">

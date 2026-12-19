@@ -13,7 +13,6 @@
 | **Track [Stats-AdvancedIndicators]** | **高次統計・安全保障・ガバナンス指標の拡充（HDI・軍事費・民主主義指数等）** | **統計指標マップの収録指標拡張**<br>- 人間開発指数（HDI / 国連開発計画 UNDP）<br>- 軍事費・防衛費（総額・対GDP比 / SIPRI基準）<br>- 民主主義指数（EIU）および報道の自由度指数（RSF）等のガバナンス指標 | 安全保障同盟（NATO等）の防衛費負担分析や、枠組み別の人間開発・ガバナンス水準の多角的比較 | **【構想】** |
 | **Track [Security-ZapDastHardening]** | **OWASP ZAP DAST 検出アラート対応（CSP厳格化・ヘッダー・ルール整理）** | **2026-11-18 初回スキャン（High:0 / Medium:4 / Low:5）対応**<br>- `10055`: `index.html` CSP の `'unsafe-inline'` 削減・厳格化検討<br>- `10020` / `10021` / `10063` / `90004`: 静的ホスティング前提のヘッダー整理・CDN/プロキシ運用検討<br>- `.zap/rules.tsv`: `10055` 等のルール台帳明文化 | クライアント側 XSS 耐性強化および DAST 警告の適切なトリアージ管理 | **【計画策定済】** |
 | **Track [Compliance-LicenseAndPrivacyAudit]** | **OSSライセンス・コンプライアンス監査指摘事項の是正（LICENSE・帰属表示・データ規約・衛生整備）** | **2026-12-19 監査結果（高:2 / 中:6 / 低:4）対応**<br>- ルート `LICENSE` 新設＆`package.json` / `README.md` ライセンス表記整備<br>- ビルド成果物向け `THIRD_PARTY_LICENSES` 同梱（MIT/ISC/Feather MIT）<br>- 外部統計データ（World Bank/IMF/UN/WEF）・地図データ・OGPフォントの一次規約確認＆クレジット整備<br>- `.gitignore` 機密パターン強化、未使用アセット・ローカルパス整理、プライバシー表記整備 | 公開リポジトリおよび本番Webアプリ（`blocs.sibw.dev`）のOSSライセンス遵守・権利表記・プライバシー透明性の確保 | **【計画策定済】** |
-| **Track [Refactor-Phase6And7]** | **リファクタリング Phase 6〜7（バンドル最適化・SSOT統一・コンポーネント分割・i18n集約）** | **Phase 6（基盤軽量化・SSOT統一・レガシー整理）**<br>- P6-A: ルート遅延読み込みとチャンク分割（初期チャンク 498.63 kB → 93.81 kB）<br>- P6-B: `getEntity` / `BaseEntity` の SSOT 統一と `findFramework` 統一<br>- P6-C: `functions/ogpMeta.ts` のデータ同期ガードテスト追加<br>- P6-D: 旧 Schema 1.0 `*Year` メンバー属性の削除<br>**Phase 7（責務分離・ルーティング整理・i18n集約）**<br>- P7-A: `CompareView.tsx` のロジック分離（`useFrameworkComparison`）<br>- P7-B: `CountryProfileModal.tsx` のセクション分割<br>- P7-C: `routing.ts` / `useAppRouter.ts` の整理<br>- P7-D: 直書き多言語文字列の `translations.ts` 段階集約 | バンドル警告回避・データ不整合検知の自動化・デッドコード整理・保守性向上 | **【Phase 6 完了 / Phase 7 計画策定済】** |
 
 ---
 
@@ -111,7 +110,7 @@
 | CR-CMP-12 | 低 | 4. プライバシー表記 | `src/context/LanguageProvider.tsx`, `src/utils/themeUtils.ts`, `src/App.tsx` | `localStorage`（言語・テーマ）利用および Cloudflare Pages 配信に関する簡易プライバシー／データ利用表記が未記載。フッターまたはモーダルに簡易方針（Cookie/解析不使用、`localStorage` 用途等）を追加する。 |
 ---
 
-### 2-6. 【Phase 6 完了 / Phase 7 計画策定済】Track [Refactor-Phase6And7] - リファクタリング Phase 6〜7（バンドル最適化・SSOT統一・コンポーネント分割・i18n集約）
+### 2-6. 【完了】Drop 53: Track [Refactor-Phase6And7] - リファクタリング Phase 6〜7（バンドル最適化・SSOT統一・コンポーネント分割・i18n集約）
 
 #### 背景・課題
 - Phase 1〜5 および Drop 48〜52 完了後、`docs/assets/index-*.js` が **498.63 kB**（gzip 134.05 kB）と Vite の 500 kB チャンク警告閾値直前に達している。
@@ -124,17 +123,18 @@
 | P6-B | Phase 6 | `getEntity` / `BaseEntity` の SSOT 統一と `StatsView.tsx` の `findFramework` 統一 | `src/utils/entityUtils.tsx`, `src/components/StatsView.tsx` | 完了 |
 | P6-C | Phase 6 | `functions/ogpMeta.ts` と本体データの同期ガードテスト追加（Vitest 4件追加・全件PASS） | `functions/ogpMeta.ts`, `src/utils/__tests__/ogpMetaSync.test.ts` | 完了 |
 | P6-D | Phase 6 | 旧 Schema 1.0 `*Year` メンバー属性の削除（`Framework.establishedYear` / `inForceYear` は維持） | `src/types/index.ts`, `src/utils/date.ts`, `src/utils/membershipUtils.ts`, `src/components/FrameworkView.tsx` | 完了 |
-| P7-A | Phase 7 | `CompareView.tsx`（392行）の比較プリセット・集合演算ロジック分離（`useFrameworkComparison`） | `src/components/CompareView.tsx` | 計画策定済 |
-| P7-B | Phase 7 | `CountryProfileModal.tsx`（307行）の統計グリッド・歴史的継承ブロック分割 | `src/components/CountryProfileModal.tsx` | 計画策定済 |
-| P7-C | Phase 7 | `routing.ts`（361行）デフォルトルート生成と `useAppRouter.ts`（323行）タイトル組み立ての整理 | `src/utils/routing.ts`, `src/hooks/useAppRouter.ts` | 計画策定済 |
-| P7-D | Phase 7 | 直書き多言語文字列（`language === 'ja' ? ... : ...`）の `translations.ts` 段階集約 | `src/i18n/translations.ts`, `src/components/stats/*`, `src/components/CompareView.tsx` | 計画策定済 |
+| P7-A | Phase 7 | `CompareView.tsx`（424行→329行）の比較プリセット・集合演算ロジック分離（`useFrameworkComparison` + Vitest 5件） | `src/hooks/useFrameworkComparison.ts`, `src/components/CompareView.tsx`, `src/utils/__tests__/compareLogic.test.ts` | 完了 |
+| P7-B | Phase 7 | `CountryProfileModal.tsx`（327行→247行）の統計グリッド・歴史的継承ブロック分割 | `src/components/country/CountryStatsGrid.tsx`, `src/components/country/CountrySuccessionBanner.tsx`, `src/components/CountryProfileModal.tsx` | 完了 |
+| P7-C | Phase 7 | `routing.ts` デフォルトルート生成（`createDefaultRoute`）と `useAppRouter.ts`（349行→320行）タイトル組み立て分離（`formatDocumentTitle` + テスト追加） | `src/utils/routing.ts`, `src/hooks/useAppRouter.ts`, `src/utils/__tests__/routing.test.ts` | 完了 |
+| P7-D | Phase 7 | 直書き多言語文字列の `translations.ts` 段階集約（39キー追加・6コンポーネント置換） | `src/i18n/translations.ts`, `CompareView.tsx`, `StatsView.tsx`, `StatsIndicatorTabs.tsx`, `StatsLegend.tsx`, `CountryStatsGrid.tsx`, `CountryProfileModal.tsx` | 完了 |
 
 ---
 
-## 3. 実装済 Drop一覧（Drop 1 〜 Drop 52）
+## 3. 実装済 Drop一覧（Drop 1 〜 Drop 53）
 
 | Drop ID | 完了日 | 施策名 | 主な変更対象 | 到達成果・定量数値 |
 |:---:|:---:|:---|:---|:---|
+| **Drop 53** | 2026-12-20 | **Track [Refactor-Phase6And7]: バンドル最適化・SSOT統一・コンポーネント分割・i18n集約** | `App.tsx`, `vite.config.ts`, `entityUtils.tsx`, `ogpMeta.ts`, `ogpMetaSync.test.ts`, `types/index.ts`, `date.ts`, `membershipUtils.ts`, `FrameworkView.tsx`, `useFrameworkComparison.ts`, `compareLogic.test.ts`, `CompareView.tsx`, `CountryStatsGrid.tsx`, `CountrySuccessionBanner.tsx`, `CountryProfileModal.tsx`, `routing.ts`, `useAppRouter.ts`, `routing.test.ts`, `translations.ts`, `StatsView.tsx`, `StatsIndicatorTabs.tsx`, `StatsLegend.tsx` | Phase 6（コミット `d05a6bb`）: `index-*.js` を 498.63 kB → 93.81 kB（Phase 7 完了時 96.37 kB / gzip 28.31 kB）へチャンク分割、`getEntity` / `findFramework` 統一、`ogpMetaSync.test.ts` 4件追加、旧 `*Year` メンバー属性11件削除。Phase 7: `CompareView`（424→329行）/`CountryProfileModal`（327→247行）/`useAppRouter`（349→320行）分離・整理、`createDefaultRoute`・`formatDocumentTitle` 抽出、`translations.ts` へ39キー集約（6コンポーネント適用）。Vitest 11ファイル78件PASS、oxlint 0警告（src 61 / functions 2）、ビルド成功（チャンク警告なし） |
 | **Drop 52** | 2026-12-13 | **Track [Growth-FooterSisterLinks]: フッター姉妹ツール導線の `*.sibw.dev` 完全統一（`FundMesh` 追加）** | `src/App.tsx`, `src/i18n/translations.ts`, `docs/*` | フッターの姉妹ツール一覧へ `FundMesh`（`https://fundmesh.sibw.dev/`）および日英翻訳キー（`sisterFundmeshDesc`）を追加し、既に設定済みの `Giin`（`https://giin.sibw.dev/`）・`PMHub`（`https://pmhub.sibw.dev/`）およびポータル `sibw.dev` と合わせて関連ツール全導線を `*.sibw.dev` ドメインへ統一、Vitest 9ファイル68件PASS・oxlint 0警告・ビルド成功 |
 | **Drop 51** | 2026-12-12 | **Track [Infra-OrgTransfer]: リポジトリの Organization (`sibw-dev`) 移管 & GitHub Pages 廃止** | `README.md`, `.github/workflows/deploy.yml` (削除), GitHub リポジトリ設定 | `m03k0103/world-blocs` ➔ `sibw-dev/world-blocs` へ移管、`origin` 更新、README を Cloudflare Pages 手順へ更新、GitHub Pages 用ワークフロー `deploy.yml` 削除と GitHub Pages 無効化（Cloudflare Pages へ一本化）、Cloudflare Pages プロジェクトを `sibw-dev/world-blocs` 接続の新規 `world-blocs-org`（`world-blocs-org.pages.dev`）へ作り直し `blocs.sibw.dev` を付け替え・旧プロジェクト `world-blocs` を削除、制作者リンク（`m03k0103`）は個人ポートフォリオとして維持 |
 | **Drop 50** | 2026-12-11 | **Track [Infra-CloudflarePagesMigration]: Cloudflare Pages (`blocs.sibw.dev`) 独自ドメイン公開 & ルートパス統一** | `vite.config.ts`, `index.html`, `src/App.tsx`, `public/_headers`, `public/404.html` (削除), `functions/_middleware.ts`, `scripts/generate-ogp.py`, `public/ogp.png`, `zap-dast.yml`, `run-zap-scan.*`, `routing.test.ts` | Vite `base: '/'` 統一＆`404.html` 撤去による SPA 自動フォールバック対応、`canonical`/`og:url`/`og:image`・静的OGP画像の `https://blocs.sibw.dev/` 更新、フッターへ `sibw.dev` ポータルリンク＆姉妹ツール（`giin.sibw.dev`, `pmhub.sibw.dev`）URL同期、`public/_headers`（`https://:project.pages.dev/*`）＋`functions/_middleware.ts` による `.pages.dev` 専用 `X-Robots-Tag: noindex, nofollow` 付与、全公開ファイル < 0.5 MiB（25 MiB上限クリア）、Vitest 9ファイル68件PASS・oxlint 0警告・ビルド成功 |

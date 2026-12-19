@@ -33,7 +33,7 @@ export const StatsView: React.FC<StatsViewProps> = ({
   onIndicatorChange,
   onFrameworkChange,
 }) => {
-  const { language } = useLanguage();
+  const { t, language } = useLanguage();
 
   const [internalIndicator, setInternalIndicator] = useState<StatIndicatorId>(initialIndicator);
   const [internalFrameworkId, setInternalFrameworkId] = useState<string>(initialFrameworkId);
@@ -75,7 +75,7 @@ export const StatsView: React.FC<StatsViewProps> = ({
           <div>
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-1">
               <Globe2 className="w-4 h-4" />
-              <span>{language === 'ja' ? '統計・指標コロプレスマップ' : 'Choropleth Statistics Map'}</span>
+              <span>{t('statsMapBadge')}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
               {indicatorMeta[language === 'en' ? 'nameEn' : 'nameJa']}
@@ -88,7 +88,7 @@ export const StatsView: React.FC<StatsViewProps> = ({
           {/* 枠組み抽出フィルタ */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 bg-slate-50 dark:bg-slate-800/60 p-2 rounded-2xl border border-slate-200 dark:border-slate-700/60">
             <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 px-2 shrink-0">
-              {language === 'ja' ? '対象枠組み:' : 'Framework:'}
+              {t('statsFrameworkFilter')}
             </span>
             <div className="w-full sm:w-64">
               <FrameworkCombobox
@@ -98,7 +98,7 @@ export const StatsView: React.FC<StatsViewProps> = ({
                   const newId = fw ? fw.id : 'all';
                   handleSelectFrameworkId(newId);
                 }}
-                placeholder={language === 'ja' ? '🌐 全世界（すべての国・地域）' : '🌐 Worldwide (All Countries)'}
+                placeholder={t('statsGlobalPlaceholder')}
               />
             </div>
             {selectedFrameworkId !== 'all' && (
@@ -108,7 +108,7 @@ export const StatsView: React.FC<StatsViewProps> = ({
                 }}
                 className="text-xs px-2.5 py-1.5 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700 transition-colors cursor-pointer"
               >
-                {language === 'ja' ? '全世界表示' : 'Global'}
+                {t('statsGlobalReset')}
               </button>
             )}
           </div>
@@ -136,13 +136,11 @@ export const StatsView: React.FC<StatsViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="text-xs text-slate-500 dark:text-slate-400">
             {selectedFramework
-              ? `${selectedFramework[language === 'en' ? 'nameEn' : 'nameJa']} (${language === 'ja' ? '加盟国のみ抽出表示' : 'Member states highlighted'})`
-              : language === 'ja'
-              ? '全世界すべての国・地域'
-              : 'Worldwide all countries & territories'}
+              ? `${selectedFramework[language === 'en' ? 'nameEn' : 'nameJa']} (${t('statsMemberStatesOnly')})`
+              : t('statsGlobalAllCountries')}
           </div>
           <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span>{language === 'ja' ? '一次資料:' : 'Source:'}</span>
+            <span>{t('statsPrimarySource')}</span>
             <a
               href={indicatorMeta.sourceUrl}
               target="_blank"
