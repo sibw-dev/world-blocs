@@ -1,0 +1,6 @@
+{
+  "repoId": "sibw-dev/world-blocs",
+  "exclude": [
+    "docs/"
+  ]
+}

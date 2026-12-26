@@ -1,4 +1,4 @@
-# World Blocs プロジェクト固有開発ルール (Agent.md)
+# World Blocs プロジェクト固有開発ルール (AGENTS.md)
 
 本ドキュメントは、World Blocs リポジトリ固有のデータスキーマおよびドメインルールを定義します。
 コミュニケーション規範、文字コード原則、Implementation Plan の事前承認、コマンドの自律実行、Git ブランチ運用・即時 push、`Drops.md` の標準4大構成・最新化、不具合修正時の2大責務（再発防止ガード＋横展開確認）等の共通ルールは、すべて [`GLOBAL_RULES.md`](file:///C:/Users/m03k0/.gemini/antigravity/rules/GLOBAL_RULES.md) に準拠します。
@@ -60,3 +60,23 @@
    ```
    - `tsc -b && vite build` が実行され、静的成果物は GitHub Pages 公開用ディレクトリである `docs/` に出力される。
    - ソースコードやデータの修正後は、成果報告（Walkthrough）前に上記コマンドでエラー 0 件を確認すること。
+
+---
+
+## 3. SpannerCG（ローカル Spanner Omni）コードグラフ活用ルール
+
+1. **コード探索（`spannercg_explore` の優先利用）**:
+   - リポジトリの識別子（`spannercg.json` の `repoId`）は `sibw-dev/world-blocs`。
+   - 構造調査・影響範囲確認・編集前の参照確認では、MCP ツール `spannercg_explore` に `projectPath: "D:\\dev\\World"` または `repo: "sibw-dev/world-blocs"` を指定し、**英語のシンボル名またはファイル名** クエリ（例: `"useAppRouter parseRouteFromUrl routing.ts"`）で優先利用すること。
+   - ビルド成果物 `docs/` は `spannercg.json` の `exclude` でインデックス対象外としている。
+
+2. **コードグラフの更新（`spannercg sync`）**:
+   - ファイルの追加・移動・削除や大幅なリファクタリングを行った後は、リポジトリルートで `spannercg sync` を実行してグラフを最新化すること。
+   - テストや設定変更に伴う `.spannercg/` は `.gitignore` で除外し、コミットしない。
+
+3. **共有 `spannercg-omni` コンテナの保護と復旧**:
+   - WSL2 `Ubuntu` 上の共有コンテナ `spannercg-omni`（`localhost:15000`）の停止・削除・再作成、およびグローバル `mcp_config.json` の編集は禁止。
+   - `spannercg repos` や MCP 呼び出しで `ECONNREFUSED` が発生した場合のみ、WSL2 のアイドル停止を復旧するため以下を実行すること（コンテナ再作成は行わない）:
+     ```powershell
+     Start-Process wsl -ArgumentList "-d Ubuntu -- sleep infinity" -WindowStyle Hidden
+     ```
